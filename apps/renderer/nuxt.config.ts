@@ -43,6 +43,13 @@ export default defineNuxtConfig({
     fonts: false,
   },
 
+  icon: {
+    provider: 'none',
+    clientBundle: {
+      scan: true,
+    },
+  },
+
   css: ['~/assets/css/main.css'],
 
   devtools: {
