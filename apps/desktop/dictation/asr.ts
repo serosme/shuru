@@ -11,7 +11,7 @@ export async function record() {
   const mic = await Microphone.open({ sampleRate: SAMPLE_RATE, channels: 1 })
   const pcm = buffer(mic)
   // 设备断开时立即接住拒绝，stop 仍返回原 Promise 供提交时报告错误。
-  pcm.catch(() => {})
+  pcm.catch(error => console.error(error))
 
   return {
     stop() {
@@ -55,10 +55,18 @@ export async function transcribe(pcm: Buffer, asr: Settings['asr']): Promise<str
     signal: AbortSignal.timeout(20_000),
   })
 
-  if (!res.ok)
+  if (!res.ok) {
+    console.error('语音识别请求失败', res.status)
     return ''
+  }
 
-  const body = await res.json().catch(() => null) as { text?: string } | null
+  let body: { text?: string } | null = null
+  try {
+    body = await res.json() as { text?: string }
+  }
+  catch (error) {
+    console.error(error)
+  }
   return typeof body?.text === 'string'
     ? body.text.trim()
     : ''

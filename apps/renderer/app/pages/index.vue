@@ -20,10 +20,6 @@ const recent = computed(() => ['上一个', '上上个'].map((label, index) => {
   return { label, name, added }
 }))
 
-async function reset() {
-  await save()
-}
-
 function saveApiKey() {
   clearTimeout(apiKeyTimer)
   if (apiKey.value !== state.value.settings.asr.sk) {
@@ -53,12 +49,13 @@ async function addHotword() {
   const value = hotword.value.trim()
   if (!value)
     return
-  await save({
+  if (await save({
     asr: {
       hotwords: [...hotwords.value, value],
     },
-  })
-  hotword.value = ''
+  })) {
+    hotword.value = ''
+  }
 }
 
 function removeHotword(index: number) {
@@ -79,7 +76,7 @@ function removeHotword(index: number) {
         variant="ghost"
         aria-label="恢复默认设置"
         title="恢复默认设置"
-        @click="void reset()"
+        @click="save()"
       />
       <USwitch
         :model-value="state.settings.general.silentStart"
@@ -90,7 +87,7 @@ function removeHotword(index: number) {
     <main class="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-6 pb-16">
       <div class="grid h-[74vh] max-h-[1024px] w-[84vw] max-w-[2048px] grid-cols-2 gap-4">
         <div class="flex min-h-0 min-w-0 flex-col gap-4">
-          <UCard class="shrink-0 rounded-2xl" :ui="{ body: 'p-0 sm:p-0' }">
+          <UCard class="shrink-0 rounded-2xl" :ui="{ body: 'p-0' }">
             <div class="flex items-center gap-4 px-5 py-4">
               <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-elevated text-primary">
                 <UIcon name="i-lucide-arrow-left-right" class="size-4" />
@@ -137,14 +134,14 @@ function removeHotword(index: number) {
 
           <UCard
             class="flex min-h-0 flex-1 flex-col rounded-2xl"
-            :ui="{ body: 'flex min-h-0 flex-1 flex-col p-5 sm:p-5' }"
+            :ui="{ body: 'flex min-h-0 flex-1 flex-col p-5' }"
           >
             <UScrollArea
               v-if="list.length"
               class="-m-1 min-h-0 flex-1 overscroll-contain scrollbar-thin"
               :ui="{ viewport: 'p-1' }"
             >
-              <ProcessList :items="list" @remove="remove" />
+              <ItemList :items="list" icon="i-lucide-app-window" @remove="remove" />
             </UScrollArea>
             <p v-else class="flex min-h-0 flex-1 items-center justify-center text-sm text-muted">
               暂无应用
@@ -153,7 +150,7 @@ function removeHotword(index: number) {
         </div>
 
         <div class="flex min-h-0 min-w-0 flex-col gap-4">
-          <UCard class="shrink-0 rounded-2xl" :ui="{ body: 'p-0 sm:p-0' }">
+          <UCard class="shrink-0 rounded-2xl" :ui="{ body: 'p-0' }">
             <div class="flex items-center gap-4 px-5 py-4">
               <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-elevated text-primary">
                 <UIcon name="i-lucide-mic" class="size-4" />
@@ -204,14 +201,14 @@ function removeHotword(index: number) {
 
           <UCard
             class="flex min-h-0 flex-1 flex-col rounded-2xl"
-            :ui="{ body: 'flex min-h-0 flex-1 flex-col p-5 sm:p-5' }"
+            :ui="{ body: 'flex min-h-0 flex-1 flex-col p-5' }"
           >
             <UScrollArea
               v-if="hotwords.length"
               class="-m-1 min-h-0 flex-1 overscroll-contain scrollbar-thin"
               :ui="{ viewport: 'p-1' }"
             >
-              <HotwordList :items="hotwords" @remove="removeHotword" />
+              <ItemList :items="hotwords" icon="i-lucide-tag" @remove="removeHotword" />
             </UScrollArea>
             <p v-else class="flex min-h-0 flex-1 items-center justify-center text-sm text-muted">
               暂无热词

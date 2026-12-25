@@ -2,7 +2,7 @@ import type { BrowserWindow, MenuItemConstructorOptions } from 'electron'
 import path from 'node:path'
 import { app, Menu, Tray } from 'electron'
 import { appTitle } from './name.ts'
-import { closeWindow, getWindows, openHomeWindow, showDevTools } from './windows.ts'
+import { closeWindow, getHomeWindow, openHomeWindow, showDevTools } from './windows.ts'
 
 let tray: Tray | undefined
 
@@ -49,27 +49,30 @@ function windowMenu(win: BrowserWindow): MenuItemConstructorOptions[] {
   ]
 }
 
-function relaunch() {
-  app.relaunch()
-  app.quit()
-}
-
 /** 为每个窗口生成子菜单，并添加进程级操作。 */
 function refresh() {
   if (!tray || tray.isDestroyed())
     return
 
-  const windows = getWindows()
-  const template: MenuItemConstructorOptions[] = windows.map(({ name, win }) => ({
-    label: name,
-    submenu: windowMenu(win),
-  }))
-
-  if (windows.length)
-    template.push({ type: 'separator' })
+  const homeWindow = getHomeWindow()
+  const template: MenuItemConstructorOptions[] = homeWindow
+    ? [
+        {
+          label: '主页',
+          submenu: windowMenu(homeWindow),
+        },
+        { type: 'separator' },
+      ]
+    : []
 
   template.push(
-    { label: '重启', click: relaunch },
+    {
+      label: '重启',
+      click: () => {
+        app.relaunch()
+        app.quit()
+      },
+    },
     {
       label: '退出',
       click: () => app.quit(),

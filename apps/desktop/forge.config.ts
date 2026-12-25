@@ -3,9 +3,6 @@ import { cp } from 'node:fs/promises'
 import path from 'node:path'
 import MakerZIP from '@electron-forge/maker-zip'
 
-// 仅打包 Nuxt 生成的静态页面。
-const rendererOutput = path.resolve(import.meta.dirname, '../renderer/.output/public')
-
 export default {
   hooks: {
     // hoisted 依赖位于桌面端包目录之外，Forge 不会自动复制。
@@ -32,7 +29,10 @@ export default {
 
   packagerConfig: {
     icon: path.resolve(import.meta.dirname, 'assets/icon.ico'),
-    extraResource: [rendererOutput],
+    // 仅打包 Nuxt 生成的静态页面。
+    extraResource: [
+      path.resolve(import.meta.dirname, '../renderer/.output/public'),
+    ],
   },
 
   makers: [

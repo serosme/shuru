@@ -6,5 +6,15 @@ export function useAppState() {
 }
 
 export function useSaveSettings() {
-  return (changes?: SettingsPatch) => window.electronAPI.saveSettings(changes)
+  const toast = useToast()
+  return async (changes?: SettingsPatch) => {
+    try {
+      await window.electronAPI.saveSettings(changes)
+      return true
+    }
+    catch {
+      toast.add({ title: '设置保存失败', color: 'error' })
+      return false
+    }
+  }
 }

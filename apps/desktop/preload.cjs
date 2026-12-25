@@ -3,7 +3,6 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 /** @type {import('../renderer/shared/ipc.ts').ElectronAPI} */
 const api = {
-  openWindow: payload => ipcRenderer.invoke('window:open', payload),
   hideWindow: () => ipcRenderer.invoke('window:hide'),
   getState: () => ipcRenderer.invoke('state:get'),
   saveSettings: changes => ipcRenderer.invoke('settings:save', changes),

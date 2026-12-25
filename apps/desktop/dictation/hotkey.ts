@@ -31,10 +31,6 @@ export function startHotkey(begin: () => void, end: () => void) {
     defer(begin)
   }
 
-  function toggle() {
-    win.tap(VK_CAPITAL)
-  }
-
   const timerCallback = koffi.register(onTimer, koffi.pointer(win.timerProc))
   function onKey(code: number, message: number, data: bigint) {
     // KBDLLHOOKSTRUCT 的 flags 和 time 分别位于偏移 8、12。放行短按补发的模拟键。
@@ -59,7 +55,7 @@ export function startHotkey(begin: () => void, end: () => void) {
       if (!timer)
         defer(end)
       else if (((time - pressedAt) >>> 0) < HOLD_MS)
-        defer(toggle)
+        defer(() => win.tap(VK_CAPITAL))
       cancelTimer()
       pressedAt = undefined
     }

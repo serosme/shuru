@@ -4,9 +4,9 @@ import process from 'node:process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { app, BrowserWindow } from 'electron'
 
-const windows = new Map<string, BrowserWindow>()
 const closing = new WeakSet<BrowserWindow>()
 let quitting = false
+let homeWindow: BrowserWindow | undefined
 
 const devUrl = 'http://localhost:3000'
 
@@ -48,18 +48,17 @@ export async function waitForDevServer() {
   throw new Error('Nuxt 开发服务未能启动')
 }
 
-/** 同名窗口已存在时聚焦，否则新建。name 同时作为托盘菜单中的显示名称。 */
-export async function openWindow(name: string, path: string, show = true): Promise<void> {
-  const existing = windows.get(name)
-  if (existing) {
+/** 打开主页窗口，已有窗口时聚焦。 */
+export async function openHomeWindow(show = true): Promise<void> {
+  if (homeWindow) {
     if (show) {
-      existing.show()
-      existing.focus()
+      homeWindow.show()
+      homeWindow.focus()
     }
     return
   }
 
-  const win = new BrowserWindow({ ...options, title: name, show })
+  const win = new BrowserWindow({ ...options, title: '主页', show })
 
   win.on('close', (event) => {
     if (quitting || closing.delete(win))
@@ -67,14 +66,16 @@ export async function openWindow(name: string, path: string, show = true): Promi
     event.preventDefault()
     win.hide()
   })
-  win.once('closed', () => windows.delete(name))
-  windows.set(name, win)
+  win.once('closed', () => {
+    homeWindow = undefined
+  })
+  homeWindow = win
 
   try {
     if (app.isPackaged)
-      await win.loadFile(join(process.resourcesPath, 'public/index.html'), { hash: path })
+      await win.loadFile(join(process.resourcesPath, 'public/index.html'), { hash: '/' })
     else
-      await win.loadURL(`${devUrl}/#${path}`)
+      await win.loadURL(`${devUrl}/#/`)
   }
   catch (error) {
     if (win.isDestroyed())
@@ -84,14 +85,9 @@ export async function openWindow(name: string, path: string, show = true): Promi
   }
 }
 
-/** 打开主页窗口，名称同时作为托盘菜单中的显示名称。 */
-export function openHomeWindow(show = true): Promise<void> {
-  return openWindow('主页', '/', show)
-}
-
-/** 返回存活窗口，顺序与创建顺序一致。 */
-export function getWindows() {
-  return [...windows].map(([name, win]) => ({ name, win }))
+/** 返回主页窗口。 */
+export function getHomeWindow() {
+  return homeWindow
 }
 
 export function showDevTools(win: BrowserWindow) {

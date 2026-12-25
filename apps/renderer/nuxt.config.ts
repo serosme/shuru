@@ -1,8 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import desktop from '../desktop/package.json'
 
-const appName = desktop.productName
-const appTitle = appName.charAt(0).toUpperCase() + appName.slice(1)
+const appTitle = desktop.productName.charAt(0).toUpperCase() + desktop.productName.slice(1)
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-05',

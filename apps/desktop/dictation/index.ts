@@ -18,7 +18,7 @@ export function startDictation(getSettings: () => Settings) {
     session = record()
     limit = setTimeout(cancel, MAX_RECORDING_MS)
     // 松键时统一处理录音错误，包括麦克风尚未打开就已松键的情况。
-    session.catch(() => {})
+    session.catch(error => console.error(error))
   }
 
   function stopRecording() {
@@ -34,7 +34,7 @@ export function startDictation(getSettings: () => Settings) {
       phase = 'idle'
       return
     }
-    void pending.catch(() => {}).finally(() => {
+    void pending.catch(error => console.error(error)).finally(() => {
       phase = 'idle'
     })
   }
@@ -56,8 +56,8 @@ export function startDictation(getSettings: () => Settings) {
         hotkey.paste()
       }
     }
-    catch {
-      // 忽略录音和识别错误。
+    catch (error) {
+      console.error(error)
     }
     finally {
       phase = 'idle'
