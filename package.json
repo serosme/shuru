@@ -1,0 +1,23 @@
+{
+  "name": "shuru",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "run-p --race --silent \"dev:*\"",
+    "dev:renderer": "pnpm -F @shuru/renderer dev",
+    "dev:desktop": "pnpm -F @shuru/desktop dev",
+    "build": "run-s --silent build:renderer build:desktop",
+    "build:renderer": "pnpm -F @shuru/renderer build",
+    "build:desktop": "pnpm -F @shuru/desktop build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
+    "eslint": "^10.17.0",
+    "npm-run-all2": "^9.1.0",
+    "typescript": "6.0.3"
+  }
+}
