@@ -20,19 +20,35 @@ const size = offset === 8
   ? 40
   : 28
 
-export function tap(...keys: number[]) {
-  const count = keys.length * 2
+const KEYEVENTF_KEYUP = 0x02
+const KEYEVENTF_UNICODE = 0x04
+
+function sendKeys(value: number | string) {
+  const unicode = typeof value === 'string'
+  const length = unicode ? value.length : 1
+  const count = length * 2
   const inputs = Buffer.alloc(size * count)
   for (let i = 0; i < count; i++) {
-    const up = i >= keys.length
     const base = size * i
     inputs.writeUInt32LE(1, base) // INPUT_KEYBOARD
-    const index = up
-      ? count - i - 1
-      : i
-    inputs.writeUInt16LE(keys[index]!, base + offset)
-    if (up)
-      inputs.writeUInt32LE(2, base + offset + 4) // KEYEVENTF_KEYUP
+    // Unicode 输入按 UTF-16 码元依次发送按下和释放事件，wVk 保持为零。
+    if (unicode)
+      inputs.writeUInt16LE(value.charCodeAt(i >> 1), base + offset + 2)
+    else
+      inputs.writeUInt16LE(value, base + offset)
+    const flags = (unicode ? KEYEVENTF_UNICODE : 0) | (i % 2
+      ? KEYEVENTF_KEYUP
+      : 0)
+    inputs.writeUInt32LE(flags, base + offset + 4)
   }
-  return sendInput(count, inputs, size) === count
+  if (sendInput(count, inputs, size) !== count)
+    console.error('未能发送全部键盘输入事件')
+}
+
+export function tap(key: number) {
+  sendKeys(key)
+}
+
+export function typeText(text: string) {
+  sendKeys(text)
 }

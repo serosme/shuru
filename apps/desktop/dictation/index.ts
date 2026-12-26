@@ -1,7 +1,8 @@
 import type { Settings } from '../schema.ts'
-import { app, clipboard } from 'electron'
+import { app } from 'electron'
 import { record, transcribe } from './asr.ts'
 import { startHotkey } from './hotkey.ts'
+import { typeText } from './win32.ts'
 
 const MAX_RECORDING_MS = 120_000
 
@@ -39,7 +40,7 @@ export function startDictation(getSettings: () => Settings) {
     })
   }
 
-  const hotkey = startHotkey(begin, end)
+  const stopHotkey = startHotkey(begin, end)
 
   async function end() {
     const pending = stopRecording()
@@ -51,10 +52,8 @@ export function startDictation(getSettings: () => Settings) {
       if (quitting)
         return
       const text = await transcribe(pcm, getSettings().asr)
-      if (text && !quitting) {
-        clipboard.writeText(text)
-        hotkey.paste()
-      }
+      if (text && !quitting)
+        typeText(text)
     }
     catch (error) {
       console.error(error)
@@ -66,7 +65,7 @@ export function startDictation(getSettings: () => Settings) {
 
   app.once('before-quit', () => {
     quitting = true
-    hotkey.stop()
+    stopHotkey()
     cancel()
   })
 }

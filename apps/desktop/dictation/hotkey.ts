@@ -16,7 +16,7 @@ export function startHotkey(begin: () => void, end: () => void) {
     timer = 0
   }
 
-  // 钩子同步决定是否拦截，录音、粘贴及界面操作留到回调返回后执行。
+  // 钩子同步决定是否拦截，录音和输入操作留到回调返回后执行。
   function defer(action: () => void) {
     setImmediate(() => {
       if (!stopped)
@@ -81,11 +81,5 @@ export function startHotkey(begin: () => void, end: () => void) {
     throw new Error('无法安装 Caps Lock 键盘钩子')
   }
 
-  return {
-    stop,
-    paste() {
-      if (!stopped)
-        win.tap(0x11, 0x56) // Ctrl+V
-    },
-  }
+  return stop
 }
