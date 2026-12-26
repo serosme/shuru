@@ -38,7 +38,7 @@ jobs:
           $shortcut = $productName.Substring(0, 1).ToUpperInvariant() + $productName.Substring(1)
           $cst = [TimeZoneInfo]::FindSystemTimeZoneById('China Standard Time')
           $now = [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $cst)
-          $zip = Get-ChildItem 'apps/desktop/out/make/zip/win32/x64/*.zip' | Select-Object -First 1
+          $zip = Get-Item -LiteralPath "apps/desktop/out/make/zip/win32/x64/$productName-win32-x64-$($desktop.version).zip"
           $hash = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower()
 
           $manifest = [ordered]@{

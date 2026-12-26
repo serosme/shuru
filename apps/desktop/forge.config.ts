@@ -1,10 +1,18 @@
 import type { ForgeConfig } from '@electron-forge/shared-types'
-import { cp } from 'node:fs/promises'
+import { cp, readdir, unlink } from 'node:fs/promises'
 import path from 'node:path'
 import MakerZIP from '@electron-forge/maker-zip'
 
 export default {
   hooks: {
+    async packageAfterExtract(_config, buildPath) {
+      const locales = path.join(buildPath, 'locales')
+      for (const file of await readdir(locales)) {
+        if (file.endsWith('.pak') && !['zh-CN.pak', 'en-US.pak'].includes(file))
+          await unlink(path.join(locales, file))
+      }
+    },
+
     // hoisted 依赖位于桌面端包目录之外，Forge 不会自动复制。
     async packageAfterPrune(_config, buildPath, _version, platform, arch) {
       const modules = [
