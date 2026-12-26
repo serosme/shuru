@@ -85,10 +85,10 @@ function removeHotword(index: number) {
       />
     </AppTitleBar>
     <main class="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-6 pb-16">
-      <div class="grid h-[74vh] max-h-[1024px] w-[84vw] max-w-[2048px] grid-cols-2 gap-4">
-        <div class="flex min-h-0 min-w-0 flex-col gap-4">
-          <UCard class="shrink-0 rounded-2xl" :ui="{ body: 'p-0' }">
-            <div class="flex items-center gap-4 px-5 py-4">
+      <div class="grid h-[74vh] max-h-256 w-[84vw] max-w-[2048px] grid-cols-2 gap-6">
+        <div class="flex min-h-0 min-w-0 flex-col gap-6">
+          <UCard class="shrink-0 rounded-2xl" :ui="{ body: 'p-6' }">
+            <div class="flex items-center gap-4 pb-4.5">
               <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-elevated text-primary">
                 <UIcon name="i-lucide-arrow-left-right" class="size-4" />
               </span>
@@ -107,9 +107,9 @@ function removeHotword(index: number) {
               <div
                 v-for="({ label, name, added }) in recent"
                 :key="label"
-                class="flex h-16 min-w-0 items-center gap-5 px-5"
+                class="flex min-w-0 items-center py-4.5 last:pb-0"
               >
-                <span class="w-14 shrink-0 text-sm text-muted">
+                <span class="flex min-h-8 w-13 shrink-0 items-center text-sm text-muted">
                   {{ label }}
                 </span>
                 <span v-if="name" class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted" :title="name">
@@ -120,7 +120,7 @@ function removeHotword(index: number) {
                 </span>
                 <UButton
                   v-if="name"
-                  class="w-24 shrink-0 justify-center rounded-lg"
+                  class="ml-5 w-24 shrink-0 justify-center rounded-lg"
                   :icon="added ? 'i-lucide-check' : 'i-lucide-plus'"
                   :disabled="added"
                   :aria-label="added ? `${name} 已加` : `添加 ${name}`"
@@ -134,7 +134,7 @@ function removeHotword(index: number) {
 
           <UCard
             class="flex min-h-0 flex-1 flex-col rounded-2xl"
-            :ui="{ body: 'flex min-h-0 flex-1 flex-col p-5' }"
+            :ui="{ body: 'flex min-h-0 flex-1 flex-col p-6' }"
           >
             <UScrollArea
               v-if="list.length"
@@ -149,9 +149,9 @@ function removeHotword(index: number) {
           </UCard>
         </div>
 
-        <div class="flex min-h-0 min-w-0 flex-col gap-4">
-          <UCard class="shrink-0 rounded-2xl" :ui="{ body: 'p-0' }">
-            <div class="flex items-center gap-4 px-5 py-4">
+        <div class="flex min-h-0 min-w-0 flex-col gap-6">
+          <UCard class="shrink-0 rounded-2xl" :ui="{ body: 'p-6' }">
+            <div class="flex items-center gap-4 pb-4.5">
               <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-elevated text-primary">
                 <UIcon name="i-lucide-mic" class="size-4" />
               </span>
@@ -160,15 +160,15 @@ function removeHotword(index: number) {
                   语音输入
                 </h2>
                 <p class="mt-1 text-sm text-muted">
-                  按住 CapsLock 说话，松开后自动粘贴
+                  按住 CapsLock 说话，松开后自动输入
                 </p>
               </div>
               <span class="ml-auto shrink-0 text-xs text-muted">{{ hotwords.length }} 个热词</span>
             </div>
 
             <div class="shrink-0 divide-y divide-default border-t border-default">
-              <div class="flex h-16 min-w-0 items-center gap-5 px-5">
-                <span class="w-14 shrink-0 text-sm text-muted">密钥</span>
+              <div class="flex min-w-0 items-center py-4.5 last:pb-0">
+                <span class="flex min-h-8 w-13 shrink-0 items-center text-sm text-muted">密钥</span>
                 <UInput
                   :model-value="apiKey"
                   type="password"
@@ -179,8 +179,8 @@ function removeHotword(index: number) {
                   @blur="saveApiKey"
                 />
               </div>
-              <div class="flex h-16 min-w-0 items-center gap-5 px-5">
-                <span class="w-14 shrink-0 text-sm text-muted">热词</span>
+              <div class="flex min-w-0 items-center py-4.5 last:pb-0">
+                <span class="flex min-h-8 w-13 shrink-0 items-center text-sm text-muted">热词</span>
                 <UInput
                   v-model="hotword"
                   placeholder="输入热词后按回车添加"
@@ -189,7 +189,7 @@ function removeHotword(index: number) {
                 />
                 <UButton
                   icon="i-lucide-plus"
-                  class="w-24 shrink-0 justify-center rounded-lg"
+                  class="ml-5 w-24 shrink-0 justify-center rounded-lg"
                   :disabled="!hotword.trim()"
                   @click="addHotword"
                 >
@@ -201,7 +201,7 @@ function removeHotword(index: number) {
 
           <UCard
             class="flex min-h-0 flex-1 flex-col rounded-2xl"
-            :ui="{ body: 'flex min-h-0 flex-1 flex-col p-5' }"
+            :ui="{ body: 'flex min-h-0 flex-1 flex-col p-6' }"
           >
             <UScrollArea
               v-if="hotwords.length"

@@ -4,7 +4,7 @@ defineEmits<{ remove: [index: number] }>()
 </script>
 
 <template>
-  <ul v-if="items.length" class="grid grid-cols-2 gap-3">
+  <ul v-if="items.length" class="grid grid-cols-2 gap-4.5">
     <li
       v-for="(item, index) in items"
       :key="item"
